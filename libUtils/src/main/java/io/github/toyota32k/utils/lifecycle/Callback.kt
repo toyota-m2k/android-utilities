@@ -19,7 +19,8 @@ class Callback<T,R>(owner: LifecycleOwner?, private var callback:((T)->R)?)
     }
 
     @MainThread
-    override fun dispose() {
+    override fun detachOwner() {
+        super.detachOwner()
         callback = null
     }
 

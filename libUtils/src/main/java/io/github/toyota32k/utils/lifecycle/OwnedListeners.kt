@@ -29,8 +29,8 @@ class OwnedListeners<F: Function<Unit>>(owner: LifecycleOwner?=null) : Lifecycle
     private var busy = false
 
     @MainThread
-    override fun dispose() {
-        super.dispose()
+    override fun detachOwner() {
+        super.detachOwner()
         cleanup()
     }
 

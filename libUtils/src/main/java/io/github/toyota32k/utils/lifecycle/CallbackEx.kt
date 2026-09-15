@@ -16,8 +16,8 @@ class CallbackEx<R,F:Function<R>>(owner: LifecycleOwner?, private var callback:F
         attachOwner(owner)
     }
 
-    override fun dispose() {
-        super.dispose()
+    override fun detachOwner() {
+        super.detachOwner()
         callback = null
     }
 

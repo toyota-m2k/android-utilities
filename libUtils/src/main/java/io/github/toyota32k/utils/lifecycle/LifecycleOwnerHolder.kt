@@ -37,7 +37,7 @@ open class LifecycleOwnerHolder(owner: LifecycleOwner?=null, onDestroyed:(()->Un
     /**
      * lifecycleOwnerとの関連を解除する
      */
-    fun detachOwner() {
+    open fun detachOwner() {
         lifecycleOwner = null
     }
 

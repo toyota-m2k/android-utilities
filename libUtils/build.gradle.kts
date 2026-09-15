@@ -8,6 +8,9 @@ plugins {
 group = "com.github.toyota-m2k"
 version = "1.0"
 
+// Mockito を -javaagent として渡すための構成（自己アタッチは将来の JDK で不可になるため）
+val mockitoAgent: Configuration by configurations.creating
+
 kotlin {
     jvmToolchain(21)
 }
@@ -36,7 +39,18 @@ configure<LibraryExtension> {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
-    testOptions.unitTests.isIncludeAndroidResources = true
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.jvmArgs(
+                "--add-exports=java.base/jdk.internal.access=ALL-UNNAMED",
+                "--add-opens=java.base/java.lang=ALL-UNNAMED",
+                "--add-opens=java.base/java.io=ALL-UNNAMED",
+                "-XX:+EnableDynamicAgentLoading",
+                "-javaagent:${mockitoAgent.asPath}",
+            )
+        }
+    }
     packaging.resources.excludes.add("META-INF/DEPENDENCIES")
     publishing {
         singleVariant("release") {
@@ -70,8 +84,9 @@ dependencies {
     testImplementation(libs.core.testing)
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
-    testImplementation(libs.mockito.inline)
     testImplementation(libs.robolectric)
+
+    mockitoAgent(libs.mockito.core) { isTransitive = false }
 }
 
 // ./gradlew publishToMavenLocal
