@@ -6,47 +6,25 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import io.github.toyota32k.utils.IDisposable
 
-class Callback<T,R> private constructor(private var lifecycle: Lifecycle?, private var callback:((T)->R)?)
- : LifecycleEventObserver, IDisposable {
-    constructor(owner: LifecycleOwner, fn:((T)->R)) : this(owner.lifecycle,fn)
+class Callback<T,R>(owner: LifecycleOwner?, private var callback:((T)->R)?)
+ : LifecycleOwnerHolder(owner) {
+    constructor(owner: LifecycleOwner):this(owner,null)
     constructor(): this(null,null)
-
-    init {
-        lifecycle?.addObserver(this)
-    }
 
     @MainThread
     fun set(owner: LifecycleOwner, fn:((T)->R)) {
         dispose()
         callback = fn
-        lifecycle = owner.lifecycle
-        lifecycle?.addObserver(this)
-    }
-
-    override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
-        if (!source.lifecycle.currentState.isAtLeast(Lifecycle.State.INITIALIZED)) {
-            dispose()
-        }
+        attachOwner(owner)
     }
 
     @MainThread
     override fun dispose() {
-        lifecycle?.let {
-            it.removeObserver(this)
-            lifecycle = null
-            callback = null
-        }
+        callback = null
     }
-
-    private val alive: Boolean
-        get() = lifecycle != null
 
     @MainThread
     fun invoke(arg: T) :R? {
-        return if (alive) {
-            callback?.invoke(arg)
-        } else {
-            null
-        }
+        return callback?.invoke(arg)
     }
 }

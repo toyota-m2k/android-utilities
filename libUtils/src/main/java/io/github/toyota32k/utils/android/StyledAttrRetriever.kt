@@ -202,7 +202,8 @@ class StyledAttrRetriever(private val context: Context, @Suppress("MemberVisibil
         return getDrawableOrNull(attrId) ?: getColorWithAlphaOnFallback(attrId,themeAttrId,0,def,alpha).toDrawable()
     }
 
-    data class DP(val v:Float):IDimension {
+    @JvmInline
+    value class DP(val v:Float):IDimension {
         constructor(v:Int): this(v.toFloat())
         override fun div(v: Int): IDimension {
             return DP(this.v / v)
@@ -240,7 +241,8 @@ class StyledAttrRetriever(private val context: Context, @Suppress("MemberVisibil
             return DP(this.v - v.dpf())
         }
     }
-    data class PX(val v:Float):IDimension {
+    @JvmInline
+    value class PX(val v:Float):IDimension {
         constructor(v:Int):this(v.toFloat())
         override fun div(v: Int): IDimension {
             return PX(this.v / v)
@@ -333,10 +335,10 @@ interface IDimension {
         px().coerceAtLeast(1)
 }
 
-val Int.dp get() = StyledAttrRetriever.DP(this)
-val Int.px get() = StyledAttrRetriever.PX(this)
-val Float.dp get() = StyledAttrRetriever.DP(this)
-val Float.px get() = StyledAttrRetriever.PX(this)
+inline val Int.dp get() = StyledAttrRetriever.DP(this)
+inline val Int.px get() = StyledAttrRetriever.PX(this)
+inline val Float.dp get() = StyledAttrRetriever.DP(this)
+inline val Float.px get() = StyledAttrRetriever.PX(this)
 
 //fun dp(v:Int) = StyledAttrRetriever.DP(v)
 //fun px(v:Int) = StyledAttrRetriever.PX(v)
