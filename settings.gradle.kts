@@ -18,5 +18,7 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "android-utilities"
-include(":app")
 include(":libUtils")
+if (System.getenv("JITPACK") == null) {
+    include(":app")
+}
