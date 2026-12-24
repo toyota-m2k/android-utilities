@@ -58,15 +58,18 @@ class RefBitmap(bmp:Bitmap) {
      * bitmap または、bitmapOrNull フィールドを直接使うことを制限はしないが、
      * 不要になったら release() を確実に行うため、bitmap を使う場合は、addRef()/release() することを推奨。
      * use を使えば、これを自動化できる。
+     *
+     * 誰も保持していない（参照カウンタがゼロの）RefBitmap に対して use を呼ぶと、終了時に recycle される。
+     * 続けて使う場合は、RefBitmapHolder などで保持しておくこと。
+     * また、block から起動したコルーチンなど、use を抜けた後に bitmap を使う処理では、別途 addRef()/release() すること。
      */
     inline fun <reified T> use(block:(Bitmap)->T):T {
         val bmp = bitmapOrNull ?: throw IllegalStateException("bitmap is already recycled")
         addRef()
         return try {
             block(bmp)
-        } catch (e:Throwable) {
+        } finally {
             release()
-            throw e
         }
     }
 
